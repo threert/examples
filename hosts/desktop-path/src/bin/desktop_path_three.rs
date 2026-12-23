@@ -2,7 +2,7 @@
 //!
 //! Boots JavaScriptCore (`threert-jsc`), the shared web-platform runtime (`threert-rt`, `threert-canvas2d`,
 //! `threert-net`), and the `threert-path` native bridge (`LiveCore`) so unmodified Three.js apps using
-//! `@threert/three` (`ThreeRTRenderer`) run as standalone hardware path-traced macOS `.app` bundles.
+//! `@threert/three` (`PathTracedRenderer`) run as standalone hardware path-traced macOS `.app` bundles.
 //!
 //! Reads its bundled app from `<exe>/../Resources/` (standard macOS `.app` bundle layout) or
 //! `--resources <dir>`:

@@ -689,6 +689,7 @@ impl App {
             desired_maximum_frame_latency: 2,
             alpha_mode: caps.alpha_modes[0],
             view_formats: vec![],
+            color_space: Default::default(),
         };
         surface.configure(webgpu::device(), &config);
         self.win = Some(Win { window, surface, config, scale, occluded: false, shown: false, cursor: (-1.0, -1.0) });
@@ -770,14 +771,14 @@ impl App {
         let c = page.ctx();
         let Some(w) = self.win.as_mut() else { return };
         let frame = match w.surface.get_current_texture() {
-            Ok(f) => f,
-            Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
+            wgpu::CurrentSurfaceTexture::Success(f) | wgpu::CurrentSurfaceTexture::Suboptimal(f) => f,
+            wgpu::CurrentSurfaceTexture::Lost | wgpu::CurrentSurfaceTexture::Outdated => {
                 w.surface.configure(webgpu::device(), &w.config);
                 WANT_FRAME.with(|f| f.set(true));
                 return;
             }
-            Err(e) => {
-                say!("surface: {e:?}");
+            // no drawable now (covered, or the display is asleep): try again with the next frame
+            _ => {
                 WANT_FRAME.with(|f| f.set(true));
                 return;
             }
@@ -791,7 +792,7 @@ impl App {
                 write_shot(&frame.texture, &path, fr.opaque);
             }
             w.window.pre_present_notify();
-            frame.present();
+            webgpu::queue().present(frame);
             self.frames += 1;
             if self.ttff.is_none() {
                 let t = self.started.elapsed().as_secs_f64() * 1000.0;

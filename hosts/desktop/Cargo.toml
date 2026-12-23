@@ -18,13 +18,17 @@ net = { package = "threert-net", path = "../../vendor/ThreeRT/runtime/crates/net
 threert-webgpu = { path = "../../vendor/ThreeRT/webgpu" }
 # ThreeRT.os, the OS's own assets (app icons, wallpaper, accent colour, idle time...): feature "os"
 os = { package = "threert-os", path = "../../vendor/ThreeRT/runtime/crates/os", optional = true }
-wgpu = "25"
+# ThreeRT.connect, what an app may operate outside itself (Spotify, Codex, a shared folder...): feature
+# "connect", which build.mjs turns on for an app that lists `connectors`
+connect = { package = "threert-connect", path = "../../vendor/ThreeRT/runtime/crates/connect", optional = true }
+wgpu = "31"
 winit = "0.30"
 serde_json = "1"
 libc = "0.2"
 
 [features]
 os = ["dep:os"]
+connect = ["dep:connect"]
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.5.2"

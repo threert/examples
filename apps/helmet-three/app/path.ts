@@ -1,12 +1,12 @@
 // Hardware path-traced build of ThreeRT Helmet (`--renderer path`).
 // Uses vanilla `three`, official `GLTFLoader`, `RoomEnvironment`, `OrbitControls`, and `@threert/three`
-// (`ThreeRTRenderer` + `PMREMGenerator`) with the exact same `DamagedHelmet.glb` and shared `SCENE`
+// (`PathTracedRenderer` + `PMREMGenerator`) with the exact same `DamagedHelmet.glb` and shared `SCENE`
 // stand/camera/lighting constants as the WebGPU desk-pet build.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { PMREMGenerator, ThreeRTRenderer } from "@threert/three";
+import { PathTracedRenderer, PMREMGenerator } from "@threert/three";
 import { canvas } from "../../helmet/app/desktop.ts";
 import { SCENE } from "../../helmet/app/scene.ts";
 
@@ -15,7 +15,7 @@ export async function runPath(): Promise<void> {
   const H = window.innerHeight;
   const S = SCENE;
 
-  const renderer = new ThreeRTRenderer({
+  const renderer = new PathTracedRenderer({
     canvas,
     antialias: true,
     preset: "cinematic",

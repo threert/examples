@@ -1,0 +1,23 @@
+{
+  "id": "kotone",
+  "name": "KotoneSankei",
+  "title": "Kotone 三景",
+  "kind": "pet",
+  "renderer": "webgpu",
+  "engine": "three",
+  "summary": "Three little stages for a Japanese song: its lyrics with furigana, translation and grammar, in time with Spotify, annotated by your own Codex.",
+  "author": "typedgrammar (Kotone: annotation format, checker, lyric sources, https://github.com/typedgrammar/kotone)",
+  "license": "MIT",
+  "connectors": ["spotify", "codex", "./connectors/library.json", "./connectors/lyrics.json"],
+  "targets": {
+    "desktop": {
+      "platforms": ["macos"],
+      "window": "pet",
+      "bundleId": "dev.threert.kotone",
+      "width": 1180,
+      "height": 680,
+      "fps": 60
+    }
+  },
+  "formFactors": ["desktop"]
+}

@@ -8,7 +8,7 @@ that builds for **both** ThreeRT renderers from the same source via `__THREERT_R
   (`pet.ts`), scene constants and picking are shared with the lite version, so the two draw the same
   frames from the same input.
 * **`--renderer path`:** standalone hardware path-traced macOS `.app` (`out/HelmetThree-Path.app`)
-  using `@threert/three` (`ThreeRTRenderer` + `PMREMGenerator`), official `GLTFLoader`, `RoomEnvironment`,
+  using `@threert/three` (`PathTracedRenderer` + `PMREMGenerator`), official `GLTFLoader`, `RoomEnvironment`,
   and `OrbitControls` inside `hosts/desktop-path` (`threert-desktop-path-three`), rendering the exact
   same `DamagedHelmet.glb`, stand, camera, and lighting with real-time global illumination, reflections,
   and soft shadows.

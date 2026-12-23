@@ -2,3 +2,6 @@
 	path = vendor/ThreeRT
 	url = https://github.com/meshy-dev/ThreeRT.git
 	shallow = true
+[submodule "vendor/kotone"]
+	path = vendor/kotone
+	url = https://github.com/typedgrammar/kotone.git

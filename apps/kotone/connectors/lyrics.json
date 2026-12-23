@@ -1,0 +1,9 @@
+{
+  "id": "lyrics",
+  "kind": "service",
+  "title": "Lyrics and covers",
+  "hosts": [
+    "music.163.com", "u.y.qq.com", "c.y.qq.com", "mobiles.kugou.com", "lyrics.kugou.com", "lrclib.net",
+    "itunes.apple.com", ".mzstatic.com", ".music.126.net", "i.scdn.co"
+  ]
+}

@@ -13,7 +13,7 @@ rt = { package = "threert-rt", path = "../../../../vendor/ThreeRT/runtime/crates
 canvas2d = { package = "threert-canvas2d", path = "../../../../vendor/ThreeRT/runtime/crates/canvas2d" }
 os = { package = "threert-os", path = "../../../../vendor/ThreeRT/runtime/crates/os" }
 threert-webgpu = { path = "../../../../vendor/ThreeRT/webgpu" }
-wgpu = "25"
+wgpu = "31"
 winit = "0.30"
 serde_json = "1"
 

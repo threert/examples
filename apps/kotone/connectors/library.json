@@ -1,0 +1,9 @@
+{
+  "id": "library",
+  "kind": "folder",
+  "title": "Kotone",
+  "path": "~/Library/Application Support/Kotone",
+  "env": "KOTONE_HOME",
+  "write": true,
+  "get": "https://github.com/typedgrammar/kotone"
+}

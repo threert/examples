@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// Not Codex: a stand-in that speaks the part of `codex app-server` this app uses, so the tests can run the
+// annotation from end to end with no account and no network. It knows one song, the app's own sample, and
+// gets a line of it wrong the first time.
+import { createInterface } from "node:readline";
+import { DEMO } from "../app/demo.ts";
+
+if (process.argv.includes("--version")) { console.log("codex-cli 0.0.0-test"); process.exit(0); }
+const send = (m) => process.stdout.write(`${JSON.stringify(m)}\n`);
+const waiting = new Map(); // our requests to the app
+let nextId = 1000, threads = 0, spoiled = false;
+const call = (threadId, tool, args) => new Promise((resolve) => { const id = ++nextId; waiting.set(id, resolve); send({ id, method: "item/tool/call", params: { threadId, tool, arguments: args } }); });
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function turn(threadId, turnId, prompt) {
+  send({ method: "turn/started", params: { threadId, turn: { id: turnId } } });
+  // the lines asked for are named after the lyric sheet
+  const asked = [...new Set((prompt.split("\n").filter((l) => !/^L\d+  /.test(l)).join("\n").match(/L\d+/g)) ?? [])];
+  let lines = DEMO.lines.filter((l) => asked.includes(l.id)).map(({ time, ja, ...l }) => l);
+  await pause(250);
+  if (!spoiled) {
+    spoiled = true;
+    const bad = structuredClone(lines);
+    delete bad[0].tokens.find((t) => t.reading).reading;
+    const r = await call(threadId, "submit_lines", { lines: bad });
+    if (!r.success) lines = lines.slice(0, 1);
+  }
+  await call(threadId, "submit_lines", { lines });
+  send({ method: "item/completed", params: { threadId, item: { type: "agentMessage", text: `${asked.join("、")} 写好了。` } } });
+  send({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
+}
+
+const answers = {
+  initialize: () => ({}),
+  "account/read": () => ({ account: { type: "chatgpt", planType: "plus" } }),
+  "account/rateLimits/read": () => ({ rateLimits: { primary: { usedPercent: 12, windowDurationMins: 10080, resetsAt: null } } }),
+  "thread/start": (p) => { if (p.sandbox !== "read-only" || p.config.features.shell_tool !== false) throw new Error("not locked down"); return { thread: { id: `t${++threads}` }, model: "test-model" }; },
+  "turn/start": (p) => { const id = `u${++nextId}`; setImmediate(() => void turn(p.threadId, id, p.input[0].text)); return { turn: { id } }; },
+  "turn/interrupt": () => ({}),
+};
+createInterface({ input: process.stdin }).on("line", (l) => {
+  const m = JSON.parse(l);
+  if (!m.method) { waiting.get(m.id)?.(m.result); waiting.delete(m.id); return; }
+  if (m.id === undefined) return;
+  try { send({ id: m.id, result: answers[m.method](m.params) }); } catch (e) { send({ id: m.id, error: { message: e.message } }); }
+}).on("close", () => process.exit(0));

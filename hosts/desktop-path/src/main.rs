@@ -247,6 +247,7 @@ fn main() -> Result<()> {
         height,
         fps,
         bounces,
+        spp: None, // the frame governor's choice
         scale,
         launch: threert_render::live::parse_launch(flag("--launch").as_deref())?,
         hud_log: has("--hud-log"),

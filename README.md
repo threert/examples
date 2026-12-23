@@ -15,6 +15,7 @@ consoles and handhelds, and for both of its kinds of rendering: raster on WebGPU
 | [Ferris](apps/ferris/README.md) | desk pet | webgpu · three.js | desktop (macOS) | the Rust crab on a gear stand, skinned and animated (RayMarch's [ferris3d](https://github.com/RayMarch/ferris3d), CC0) |
 | [Icon Remix](apps/iconremix/README.md) | screensaver | webgpu · three.js | desktop (macOS) | an interactive screensaver made of the apps on your Mac |
 | [Pocketling](apps/pocketling/README.md) | desk pet | webgpu · three.js | desktop (macOS) | Kevin Ngo's keychain toy with a little monster on its screen ([upstream](https://github.com/kevintngo/pocketling), MIT) |
+| [Kotone 三景](apps/kotone/README.md) | desk pet / player | webgpu · three.js | desktop (macOS) | a lyrics player for learning Japanese on three small stages, with Spotify and Codex through [`ThreeRT.connect`](https://github.com/meshy-dev/ThreeRT/blob/main/docs/CONNECT.md) ([Kotone](https://github.com/typedgrammar/kotone)'s library and annotations, MIT) |
 | [Lamella](apps/lamella/README.md) | screensaver | webgpu · three.js | desktop (macOS) | a soap film across your screen: thin-film interference on a live fluid, 120 Hz |
 | [Arrive](apps/arrive/README.md) | overlay | webgpu · three.js | desktop (macOS) | ThreeRT arriving: a ray bounces off the screen's edges three times, the logo's light path, and becomes the mark (the launch film's opening) |
 
@@ -24,6 +25,15 @@ consoles and handhelds, and for both of its kinds of rendering: raster on WebGPU
 |---|---|---|
 | ![Helmet: the DamagedHelmet over a display stand](docs/helmet.jpg) | ![Pocketling: a teal keychain toy, its little red monster blushing on the screen](docs/pocketling.jpg) | ![Ferris: the orange crab waving a claw, on a dark gear stand](docs/ferris.jpg) |
 | The classic glTF DamagedHelmet as a PBR desk toy: base colour, metal/roughness, normal, occlusion and emissive maps under image-based light. Turn it, spin it, it watches your cursor. Drawn by [lite](packages/lite/README.md), a small renderer that matches three.js pixel for pixel ([helmet-three](apps/helmet-three/README.md) is the same pet on three.js, the reference); `--scene astc` trades that for ASTC textures: 75 MB at rest, first frame in 60 ms. | Kevin Ngo's [Pocketling](https://github.com/kevintngo/pocketling), ported: a glossy keychain toy with a cel-shaded little monster on its LCD. Feed it, throw it a ball, put it to bed, rub the screen; it gets hungry and tired in real time and remembers. Drag it around the desktop and its ball chain swings. | Rust's mascot as a skinned 3D crab on a gear stand: RayMarch's CC0 [ferris3d](https://github.com/RayMarch/ferris3d), with six clips baked from its own IK rig onto 19 bones by a Blender script and played by three.js's `AnimationMixer`, a gaze layered on top. He turns to follow your pointer, waves, snaps his claws and hops for joy when you click him, scuttles on a double-click, spins when you flick him (and scuttles back round to face you), and dozes off when left alone. Drag his stand to move him. |
+
+### Players
+
+[**Kotone 三景**](apps/kotone/README.md): Japanese songs on three small stages that float on the desktop, an ice comet in a watercolour
+porthole, a paper girl running through the night, a painting in one blue that is finished when the song is. The words light up as they are sung,
+with furigana, translation and grammar; Spotify plays, and Codex annotates new songs on your own plan. It shares the library of
+[Kotone](https://github.com/typedgrammar/kotone) and is the example for the runtime's connectors: other apps, coding plans, shared folders.
+
+![Kotone 三景: the comet, the night run and the ultramarine painting](docs/kotone.jpg)
 
 ### Screensavers
 
@@ -89,8 +99,8 @@ apps/<id>/                 one app, every platform it runs on
                            hosts/desktop), entitlements and native helpers when the app needs them
     electron/              a baseline: the same app.js in Electron, for measurements
 hosts/<family>/            the native shells that run any app's page on a platform family
-  desktop/                 crate threert-desktop (wgpu 25 + threert-jsc + threert-webgpu): macOS `pet`, `saver`, `overlay`, and `window` modes, plus generic `threert-desktop-webgpu` binary
-  desktop-path/            isolated Cargo workspace (wgpu 30 + threert-render + threert-path): standalone `--renderer path` desktop hosts (`threert-desktop-path` for `@threert/scene`, `threert-desktop-path-three` for vanilla `three.js` + `@threert/three`)
+  desktop/                 crate threert-desktop (wgpu 31 + threert-jsc + threert-webgpu): macOS `pet`, `saver`, `overlay`, and `window` modes, plus generic `threert-desktop-webgpu` binary
+  desktop-path/            isolated Cargo workspace (wgpu 31 + threert-render + threert-path): standalone `--renderer path` desktop hosts (`threert-desktop-path` for `@threert/scene`, `threert-desktop-path-three` for vanilla `three.js` + `@threert/three`)
 packages/                  shared JavaScript: `lite` (small WebGPU renderer) and `threert-webgpu-adapter` (`@threert/scene` + `@threert/gameplay` on three.js `WebGPURenderer`)
 baselines/electron/        the Electron runtime, only for the baselines
 bench/  tools/  docs/      measurements, build and recording tools, images
@@ -135,6 +145,7 @@ form factors it suits; a host adapts input (gamepad, touch) and screen to them.
 | `renderer`, `renderers` | default ThreeRT renderer (`webgpu` or `path`) and optional list of supported renderers for `--renderer` selection |
 | `engine` | what the page draws with: `three`, `lite`, or `threert` (`@threert/scene` + `@threert/gameplay`, runnable on both `path` and `webgpu`) |
 | `targets.<target>` | per platform: `platforms`, the host's window kind (`pet`, `saver`, `overlay`, `window`, `fullscreen`), `bundleId`, and when needed `entitlements`, `plist` keys, native `helpers` (paths inside `targets/<target>/`) |
+| `connectors` | what the app operates outside itself through [`ThreeRT.connect`](https://github.com/meshy-dev/ThreeRT/blob/main/docs/CONNECT.md): definitions that ship with ThreeRT by name (`spotify`, `codex`), the app's own by path (`./connectors/library.json`) |
 | `formFactors` | `desktop`, `phone`, `tablet`, `handheld`, `tv` |
 | `assets`, `skipAssets` | another folder's assets, and what to leave out of them (helmet-three uses the helmet's) |
 
@@ -174,8 +185,8 @@ Icon Remix's demo videos offline (needs ffmpeg).
 | Path | What |
 |---|---|
 | `vendor/ThreeRT` | submodule: [meshy-dev/ThreeRT](https://github.com/meshy-dev/ThreeRT) pinned at `36f7ea3` — `threert-jsc` (the system JavaScriptCore), `threert-rt` (event loop, timers), `threert-canvas2d`, `threert-webgpu` (`navigator.gpu` over wgpu), `threert-path` + `@threert/three` (native hardware path-tracing renderer for vanilla Three.js), `threert-os` (`ThreeRT.os`: the OS's own assets), and the web-platform runtime in JS |
-| `hosts/desktop/` | crate `threert-desktop` (`wgpu 25`, zero path-tracer crates): the desktop WebGPU host supporting `pet` (transparent, click-through, always on top), `saver`, `overlay`, and standard `window` (`ActivationPolicy::Regular`, opaque titled resizable) modes, plus the generic `threert-desktop-webgpu` binary that reads `host.json` so apps need no per-app Rust crate. `App.entitlements`: `allow-jit`, without which JavaScriptCore runs interpreter-only |
-| `hosts/desktop-path/` | isolated Cargo workspace (`wgpu 30` + `threert-render` + `threert-path`, excluded from root `Cargo.toml`): standalone native desktop hosts for `--renderer path` hardware ray-traced apps (`threert-desktop-path` for `engine: "threert"` and `threert-desktop-path-three` for vanilla `engine: "three"` via `@threert/three` + JSC), with `--headless WxH --shot out.png` support |
+| `hosts/desktop/` | crate `threert-desktop` (`wgpu 31`, zero path-tracer crates): the desktop WebGPU host supporting `pet` (transparent, click-through, always on top), `saver`, `overlay`, and standard `window` (`ActivationPolicy::Regular`, opaque titled resizable) modes, plus the generic `threert-desktop-webgpu` binary that reads `host.json` so apps need no per-app Rust crate. `App.entitlements`: `allow-jit`, without which JavaScriptCore runs interpreter-only |
+| `hosts/desktop-path/` | isolated Cargo workspace (`wgpu 31` + `threert-render` + `threert-path`, excluded from root `Cargo.toml`): standalone native desktop hosts for `--renderer path` hardware ray-traced apps (`threert-desktop-path` for `engine: "threert"` and `threert-desktop-path-three` for vanilla `engine: "three"` via `@threert/three` + JSC), with `--headless WxH --shot out.png` support |
 | `packages/lite/` | lite, a small WebGPU renderer for desktop pets: three's `MeshStandardMaterial` look, pixel for pixel, with render bundles and nothing per frame that did not change |
 | `packages/threert-webgpu-adapter/` | runs `@threert/scene` + `@threert/gameplay` apps directly on three.js `WebGPURenderer` inside `hosts/desktop` (GLB loading, PBR textures, RectAreaLight LTC, HDR equirectangular sky, orbit/click/key input) |
 | `build.mjs` | unified dual-renderer builder (`--renderer path|webgpu`): bundles runtime/app with esbuild, builds the matching native host (`hosts/desktop` or `hosts/desktop-path`), and assembles and ad-hoc signs `out/<Name>.app` |
@@ -216,3 +227,4 @@ Ferris the Rustacean is by Karen Rustad Tölva, who waived all rights to it
 ([CC0 1.0](https://rustacean.net)); his 3D model is [ferris3d](https://github.com/RayMarch/ferris3d)
 by RayMarch, also CC0 1.0 ([its licence](apps/ferris/assets/ferris3d.LICENSE)), animated for the app
 by `apps/ferris/tools/export_ferris3d.py`.
+Kotone 三景 contains the core of [Kotone](https://github.com/typedgrammar/kotone) by Yifeng Wang, MIT (submodule `vendor/kotone`).

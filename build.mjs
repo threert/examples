@@ -2,11 +2,11 @@
 //   node build.mjs [<id> ...] [--target desktop] [--renderer path|webgpu] [--app] [--release] [--debug]
 //
 // Supports both renderers from a single app manifest (apps/<id>/app.json):
-//   --renderer webgpu  Lightweight native three.js WebGPU app (hosts/desktop: threert-jsc + threert-webgpu, wgpu 25,
+//   --renderer webgpu  Lightweight native three.js WebGPU app (hosts/desktop: threert-jsc + threert-webgpu, wgpu 31,
 //                      zero path-tracer code). Runs `engine: "three"`, `"lite"`, and dual-renderer `engine: "threert"`
 //                      apps via packages/threert-webgpu-adapter.
 //   --renderer path    Standalone hardware ray-traced native app (hosts/desktop-path: isolated Cargo workspace on
-//                      wgpu 30 — `threert-desktop-path` for `engine: "threert"` and `threert-desktop-path-three`
+//                      wgpu 31 — `threert-desktop-path` for `engine: "threert"` and `threert-desktop-path-three`
 //                      with `threert-path` + `@threert/three` + JSC for `engine: "three"`).
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
@@ -207,6 +207,26 @@ function writeInfoPlist(bundle, { name, title, bundleId, executable, isBackgroun
 </dict></plist>
 `
   );
+}
+
+/** What an app may operate outside itself (`connectors` in app.json): the definitions ThreeRT ships by
+ *  name, the app's own by path (docs/CONNECT.md in vendor/ThreeRT). One JSON array for the host. */
+function connectorsOf(app, here) {
+  return (app.connectors ?? []).map((c) => {
+    const file = c.startsWith("./") ? join(here, c) : join(vendor, "runtime", "connectors", `${c}.json`);
+    return JSON.parse(readFileSync(file, "utf8"));
+  });
+}
+
+/** What macOS shows when it asks the user on the app's behalf; an app's own `plist` words win. */
+function connectorPlist(title, connectors) {
+  const apps = connectors.filter((c) => c.kind === "app");
+  if (!apps.length) return {};
+  const names = apps.map((c) => c.title).join(", ");
+  return {
+    NSAppleEventsUsageDescription: `${title} reads what is playing or open in ${names} and controls it when you ask.`,
+    ...(apps.some((c) => c.macos?.audio) ? { NSAudioCaptureUsageDescription: `${title} listens to the sound of ${names} to move with it. Nothing is recorded.` } : {}),
+  };
 }
 
 const builtSummary = [];
@@ -410,6 +430,7 @@ for (const id of ids) {
       target: "es2022",
       mainFields: ["module", "main"],
       define: rendererDefine,
+      loader: { ".md": "text" },
       minify: !flags.has("--debug"),
       legalComments: "none",
       plugins: [threePlugin, threertPackagesPlugin],
@@ -429,6 +450,11 @@ for (const id of ids) {
     });
   }
   for (const n of skip) rmSync(join(assetsDest, n), { force: true, recursive: true });
+
+  const connectors = connectorsOf(app, here);
+  rmSync(join(out, "connectors.json"), { force: true });
+  if (connectors.length) writeFileSync(join(out, "connectors.json"), JSON.stringify(connectors, null, 2) + "\n");
+  const features = connectors.length ? ["--features", "connect"] : [];
 
   const hasPerAppCrate = existsSync(join(tdir, "Cargo.toml"));
   if (!hasPerAppCrate || isThreeRT) {
@@ -468,7 +494,7 @@ for (const id of ids) {
   } else {
     execFileSync(
       "cargo",
-      ["build", "-p", "threert-desktop", "--bin", "threert-desktop-webgpu", ...(profile === "release" ? ["--release"] : [])],
+      ["build", "-p", "threert-desktop", "--bin", "threert-desktop-webgpu", ...features, ...(profile === "release" ? ["--release"] : [])],
       { cwd: root, stdio: "inherit" }
     );
     bin = join(root, "target", profile, "threert-desktop-webgpu");
@@ -489,7 +515,7 @@ for (const id of ids) {
     executable: id,
     isBackgroundUi,
     iconFile: t.icon,
-    extraPlist: t.plist,
+    extraPlist: { ...connectorPlist(app.title ?? app.name, connectors), ...t.plist },
     disableLargeCache: true,
   });
 

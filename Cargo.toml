@@ -4,7 +4,7 @@ resolver = "2"
 # each app's desktop binary (usually one call into hosts/desktop)
 members = ["hosts/desktop", "apps/*/targets/desktop"]
 # ThreeRT's own crates are path dependencies inside the submodule, not members;
-# hosts/desktop-path is an isolated workspace (wgpu 30 path tracer) so the webgpu workspace stays strictly on wgpu 25.
+# hosts/desktop-path is an isolated workspace (the path tracer) so the webgpu workspace holds none of its crates.
 exclude = ["vendor", "hosts/desktop-path"]
 
 [workspace.package]
@@ -14,6 +14,12 @@ license = "MIT"
 
 [workspace.dependencies]
 threert-desktop = { path = "hosts/desktop" }
+
+[patch.crates-io]
+# the runtime's own wgpu build (sparse TLAS writes), shared by every crate in the binary
+wgpu = { path = "vendor/ThreeRT/renderer/third_party/wgpu" }
+wgpu-core = { path = "vendor/ThreeRT/renderer/third_party/wgpu-core" }
+wgpu-hal = { path = "vendor/ThreeRT/renderer/third_party/wgpu-hal" }
 
 [profile.release]
 opt-level = 3

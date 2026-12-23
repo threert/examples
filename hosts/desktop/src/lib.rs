@@ -477,6 +477,11 @@ impl Page {
         // ThreeRT.os: the OS's own assets (an app opts in with the "os" feature)
         #[cfg(feature = "os")]
         os::install(c, native);
+        // ThreeRT.connect: the connectors the app ships, and nothing else (feature "connect")
+        #[cfg(feature = "connect")]
+        if let Ok(definitions) = read("connectors.json") {
+            connect::install(c, native, &definitions).map_err(|e| format!("connectors.json: {e}"))?;
+        }
         bridge::install(c, native, o);
         c.global().set(
             c,
@@ -883,6 +888,7 @@ impl App {
             desired_maximum_frame_latency: 2,
             alpha_mode,
             view_formats: vec![],
+            color_space: Default::default(),
         };
         surface.configure(webgpu::device(), &config);
         window.set_ime_allowed(true);
@@ -986,6 +992,7 @@ impl App {
             desired_maximum_frame_latency: 2,
             alpha_mode,
             view_formats: vec![],
+            color_space: Default::default(),
         };
         surface.configure(webgpu::device(), &config);
         note_frame(&window);
@@ -1168,14 +1175,17 @@ impl App {
         let Some(w) = self.win.as_mut() else { return };
         let t0 = Instant::now();
         let frame = match w.surface.get_current_texture() {
-            Ok(f) => f,
-            Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
+            wgpu::CurrentSurfaceTexture::Success(f) | wgpu::CurrentSurfaceTexture::Suboptimal(f) => f,
+            wgpu::CurrentSurfaceTexture::Lost | wgpu::CurrentSurfaceTexture::Outdated => {
                 w.surface.configure(webgpu::device(), &w.config);
                 WANT_FRAME.with(|f| f.set(true));
                 return;
             }
-            Err(e) => {
-                say!("surface: {e:?}");
+            // no drawable now (covered, or the display is asleep): try again with the next frame
+            e => {
+                if debug() {
+                    say!("surface: {e:?}");
+                }
                 WANT_FRAME.with(|f| f.set(true));
                 return;
             }
@@ -1193,7 +1203,7 @@ impl App {
                 write_shot(&frame.texture, &path, fr.opaque);
             }
             w.window.pre_present_notify();
-            frame.present();
+            webgpu::queue().present(frame);
             self.frames += 1;
             let done = Instant::now();
             if self.o.stats.is_some() {
