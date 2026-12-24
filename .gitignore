@@ -4,3 +4,6 @@
 .env
 .DS_Store
 node_modules
+# threert build
+.threert/
+/apps/*/build/

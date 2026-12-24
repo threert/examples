@@ -1,0 +1,13 @@
+{
+  "name": "Pocketling",
+  "id": "io.github.threert.pocketling",
+  "version": "0.1.0",
+  "build": 1,
+  "entry": "widget.ts",
+  "assets": "assets",
+  "hosts": ["macos-widget"],
+  "viewport": {"fixed": [360, 372]},
+  "requires": ["display.clear", "widget.shape", "widget.move", "input.pointer"],
+  "enhances": ["widget.near", "widget.menu", "storage.persistent", "audio.output"],
+  "input": {"keyboard": {"needs": ["input.pointer"]}}
+}

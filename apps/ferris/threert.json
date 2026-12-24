@@ -1,0 +1,13 @@
+{
+  "name": "Ferris",
+  "id": "io.github.threert.ferris",
+  "version": "0.1.0",
+  "build": 1,
+  "entry": "widget.ts",
+  "assets": "assets",
+  "hosts": ["macos-widget"],
+  "viewport": {"fixed": [380, 360]},
+  "requires": ["display.clear", "widget.shape", "widget.move", "input.pointer"],
+  "enhances": ["widget.near", "widget.menu", "storage.persistent"],
+  "input": {"keyboard": {"needs": ["input.pointer"]}}
+}
