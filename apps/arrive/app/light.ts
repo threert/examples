@@ -14,13 +14,14 @@
 // picture of the desktop.
 import * as THREE from "three/webgpu";
 import { screenCoordinate, screenUV, texture, uniform, vec3 } from "three/tsl";
+import { MARK, middle, pathOf, type Point } from "./mark.ts";
 import { code, wgsl } from "./tsl.ts";
 
-/** The logo (site/brand/mark.svg, in its 64 box): the mesh triangle and its light path, whose
- *  corners are the midpoints of the mesh's edges (bottom–top-left, top-left–right, right–bottom). */
-export const MESH: [number, number][] = [[18.39, 59.5], [4.78, 4.5], [59.22, 20.21]];
-export const PATH: [number, number][] = [[11.59, 32], [32, 12.36], [38.81, 39.86]];
-export const CENTROID: [number, number] = [(18.39 + 4.78 + 59.22) / 3, (59.5 + 4.5 + 20.21) / 3];
+/** The logo (./mark.ts, a copy of ThreeRT's brand/mark.ts: brand.json), in its 64 box: the mesh triangle and its light
+ *  path, whose corners are the midpoints of the mesh's edges (bottom–top-left, top-left–right, right–bottom). */
+export const MESH: readonly Point[] = MARK.mesh;
+export const PATH: readonly Point[] = pathOf(MARK.mesh);
+export const CENTROID: Point = middle(MARK.mesh);
 
 const lib = code(/* wgsl */ `
 fn ar_hash(p: vec2f) -> vec4f {
