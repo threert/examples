@@ -98,7 +98,7 @@ function plan(W: number, H: number) {
   // the mark: its mesh's centroid at the middle of the screen, 0.28 of the screen tall
   const s = (0.28 * H) / (59.5 - 4.5);
   const c: V2 = [W / 2, H * 0.47];
-  const at = (q: [number, number]): V2 => [c[0] + (q[0] - CENTROID[0]) * s, c[1] + (q[1] - CENTROID[1]) * s];
+  const at = (q: readonly [number, number]): V2 => [c[0] + (q[0] - CENTROID[0]) * s, c[1] + (q[1] - CENTROID[1]) * s];
   const v = PATH.map(at) as V2[];   // light path: left (bottom-left edge's midpoint), top, right
   const m = MESH.map(at) as V2[];   // mesh: bottom, top left, right
   const top = Math.min(...m.map((q) => q[1])), height = Math.max(...m.map((q) => q[1])) - top;
