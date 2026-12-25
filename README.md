@@ -203,6 +203,23 @@ The page is an ordinary three.js app with a small contract:
 [`apps/helmet-three/app/main.ts`](apps/helmet-three/app/main.ts) is a complete one on three.js,
 [`apps/helmet/app/main.ts`](apps/helmet/app/main.ts) the same on lite.
 
+### Pets as widgets
+
+ThreeRT has a host of its own for things on the desktop
+([WIDGETS.md](https://github.com/meshy-dev/ThreeRT/blob/main/docs/WIDGETS.md)): a clock, a player, a pet. Ferris and
+Pocketling also run there, their pages unchanged. [`packages/pet-widget`](packages/pet-widget/index.ts) says the contract
+above with `ThreeRT.widget`, and `apps/<id>/threert.json` and `widget.ts` are all an app adds:
+
+```sh
+git clone --depth 1 https://github.com/meshy-dev/ThreeRT ../ThreeRT && (cd ../ThreeRT && npm ci --ignore-scripts)
+npm ci
+node ../ThreeRT/cli/threert.ts build macos --project apps/ferris      # apps/ferris/build/macos/Ferris.app
+```
+
+It takes ThreeRT's newest version; `vendor/ThreeRT` is an older one that `hosts/desktop` is written for (wgpu 25).
+
+A new pet is better written for `ThreeRT.widget` directly: `threert init my-pet --template widget`.
+
 ## Licenses
 
 Code: MIT ([LICENSE](LICENSE)). Assets keep their own terms: the DamagedHelmet model is CC BY 4.0

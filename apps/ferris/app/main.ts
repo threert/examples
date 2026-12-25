@@ -679,6 +679,6 @@ async function main() {
 }
 
 (globalThis as any).__ferris_boot = main().catch((e) => {
-  console.error("ferris boot failed:", e?.stack ?? e);
+  console.error("ferris boot failed:", String(e), e?.stack);
   sys.exit(1);
 });

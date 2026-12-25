@@ -1,0 +1,4 @@
+{
+  "extends": "../../apps/ferris/tsconfig.json",
+  "include": ["./index.ts", "../../apps/*/widget.ts", "./threert.d.ts"]
+}
